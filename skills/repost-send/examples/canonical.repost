@@ -1,0 +1,52 @@
+generator sdk {
+  language = "typescript"
+  output   = "../generated/webhooks"
+}
+
+// value set — an ordinary enum, preserved unchanged from Prisma
+enum Currency {
+  USD
+  EUR
+}
+
+// event catalog — a `type` block (built on the enum primitive), block name → wire prefix
+type Book {
+  /// A book was created
+  created // → "book.created" — the /// doc becomes its `description` (§4.9)
+  updated // → "book.updated"
+  deleted // → "book.deleted"
+}
+
+// nested payload object — model = composite semantics (embed-by-value, no id/relations)
+model Author {
+  name  String
+  email String?
+}
+
+// payload shape (shares the resource name with the catalog — see 4.8)
+model Book {
+  title    String
+  authors  Author[]
+  price    Float
+  currency Currency
+  subtitle String?
+}
+
+// event binding — the Standard Webhooks envelope is enforced
+event BookCreated {
+  type      @type(Book.created) // discriminator → catalog member; required, like @id
+  data      Book
+  timestamp DateTime
+}
+
+event BookUpdated {
+  type      @type(Book.updated)
+  data      Book
+  timestamp DateTime
+}
+
+event BookDeleted {
+  type      @type(Book.deleted)
+  data      Book
+  timestamp DateTime
+}
