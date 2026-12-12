@@ -12,7 +12,7 @@ enum Currency {
 // event catalog — a `type` block (built on the enum primitive), block name → wire prefix
 type Book {
   /// A book was created
-  created // → "book.created" — the /// doc becomes its `description` (§4.9)
+  created // → "book.created" — the /// doc becomes its `description` (§2.5)
   updated // → "book.updated"
   deleted // → "book.deleted"
 }
@@ -23,7 +23,7 @@ model Author {
   email String?
 }
 
-// payload shape (shares the resource name with the catalog — see 4.8)
+// payload shape (shares the resource name with the catalog — see §2.2)
 model Book {
   title    String
   authors  Author[]

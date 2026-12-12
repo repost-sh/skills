@@ -80,8 +80,8 @@ There are five block kinds. Nothing else is valid.
 
 ```repost
 generator sdk {
-  language       = "typescript"
-  output         = "../generated/webhooks"
+  language = "typescript"
+  output   = "../generated/webhooks"
 }
 ```
 
@@ -307,6 +307,12 @@ per diagnostic plus an `{ errors, warnings }` summary.
 | `W009` | warning | preview feature was renamed for this provider | Use the new name. |
 | `W010` | warning | preview feature is now stable | Remove it from `previewFeatures`; the functionality is always on. |
 | `W011` | warning | `referentialIntegrity` is deprecated | Use `relationMode` instead. |
+| `W012` | warning | type, model or enum name is not PascalCase | Rename it to the spelling the message gives: `BankAccount`, `APIKey`. |
+| `W013` | warning | type member or model field name is not camelCase | Rename it to the spelling the message gives: `verified`, `completedAt`. `@map("wire_key")` keeps a model field's wire name. |
+| `W014` | warning | event is not named after the member it carries | Name the event after its member: `@type(BankAccount.verified)` is `event BankAccountVerified`. |
+| `W015` | warning | `config.repost` does not hold exactly the generators | Keep every `generator` block in `config.repost`, and nothing else there. |
+| `W016` | warning | schema file holds more than one declaration | Give each `type`, `model`, `enum` and `event` its own file. |
+| `W017` | warning | schema file is not named after its declaration | Name the file `<keyword>-<kebab-case name>.repost`: `type-bank-account.repost` holds `type BankAccount`. |
 
 <!-- RULES:END -->
 

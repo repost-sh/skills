@@ -17,7 +17,7 @@ Each recipient manages its webhooks in four areas.
 
 | Way | What it is | Looks like | Works in |
 |---|---|---|---|
-| Block | A finished view. `npx shadcn@latest add @repost/<name>` copies its source into the app from the shadcn registry `https://repost.sh/r/{name}.json` | The app: its own theme, and source the app owns | React with Tailwind v4 and shadcn (`components.json`) |
+| Block | A finished view. `npx shadcn@latest add @repost/<name>` copies its source into the app from the shadcn registry `https://repost.sh/r/{style}/{name}.json` | The app: its own theme, and source the app owns | React with Tailwind v4 and shadcn (`components.json`) |
 | Frame | The hosted portal in an iframe: `<RepostPortal>` from the npm package `@repost/portal-react`, or `@repost/portal-js` outside React. With `surface`: one area, without the portal's header and tabs | Repost's portal, in the colors of the environment's theme | Every app |
 | Own UI | The app's own screens on the hooks of `@repost/portal-react`: `useEndpoints`, `useLogsFeed`, `useDlq` and the rest | Whatever the app builds | React. The app builds and maintains every table, form and empty state |
 

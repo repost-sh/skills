@@ -86,6 +86,8 @@ One row per audience that opens the portal.
 
 Dependency upgrades: <package, from, to; or none>
 
+Theme: <per app, the stylesheet that declares its color tokens, and where its pages import primitives from>
+
 ## Deploy path
 
 | Kind | Tool | Where |

@@ -16,7 +16,7 @@ For each row of the spec's UI table:
 | # | Check | How |
 |---|---|---|
 | 21 | The page opens | Reach it through its navigation entry, as a role of "Shown to". It shows the row's area, not an error or an empty frame |
-| 22 | It fills its space | The area has the height of the page's content region, not a collapsed strip. The browser console shows no error from the page |
+| 22 | It fills its space and looks like the app | The area has the height of the page's content region, not a collapsed strip. Its buttons, inputs and accents have the colors of the app's own pages. The browser console shows no error from the page |
 | 23 | Roles hold | A read-only role sees no control that creates, edits or deletes. A role outside "Shown to" cannot reach the page |
 | 26 | The catalog reads well | Once the schema is deployed: on an event catalog page, open one event of three entities. Each shows its description and a description on every field |
 

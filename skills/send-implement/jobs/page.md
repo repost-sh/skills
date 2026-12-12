@@ -11,6 +11,8 @@ Builds the webhook pages of one app: one page per row of that app in the spec's 
 5. Give every page a function that fetches a fresh token from the portal access route of the row's audience.
 6. Run the task's check.
 
+The pages look like the rest of the app. They use the app's own primitives and the color tokens of the spec's Theme line. Where an install adds a color the app's theme lacks, set it from the app's palette; where it would replace a primitive the app already has, keep the app's. No default color of the registry stays.
+
 Use servers and databases as they are. Never start, stop or restart a server. Never create, migrate, seed or reset a database. When the task needs one changed, stop and report it.
 
 ## Frame
@@ -45,7 +47,7 @@ embed.mount(container);
 
 ## Blocks
 
-1. Add `"@repost": "https://repost.sh/r/{name}.json"` to `registries` in the app's `components.json`.
+1. Add `"@repost": "https://repost.sh/r/{style}/{name}.json"` to `registries` in the app's `components.json`.
 2. Run `npx shadcn@latest add` with only the blocks the rows name.
 
 | Block | Use |

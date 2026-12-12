@@ -114,6 +114,7 @@ Create:
 - `<schema directory>/model-order.repost`: `model Order`, the fields of the spec's payload table
 - `<schema directory>/enum-order-status.repost`: `enum OrderStatus`
 - `<schema directory>/event-order-completed.repost`: `event OrderCompleted`
+- `<schema directory>/event-order-cancelled.repost`: `event OrderCancelled`
 
 Check: `repost schema fmt`, then `repost schema validate`: no errors, no warnings
 

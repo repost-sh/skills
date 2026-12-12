@@ -7,7 +7,7 @@ Input: the scope, and the directory of one app.
 ## Do
 
 1. Read the app's manifest and the workspace's version catalog: the framework and its version. A React app: the React and Tailwind major versions, and the resolved versions of `@tanstack/react-table`, `recharts` and `react-day-picker`, with the count of the app's files that import each.
-2. Read `components.json` if it exists: the directory its `ui` alias points to.
+2. Read `components.json` if it exists: the directory its `ui` alias points to. Find the app's theme: the stylesheet that declares its color tokens, and where its pages import buttons, inputs and badges from.
 3. Find who signs in to the app, and whether they act for their own party or for other parties.
 4. Find how a page is limited to a role or permission: the guard, and one page that uses it.
 5. Find how the app calls the backend: the client, and one call.
@@ -17,8 +17,8 @@ Input: the scope, and the directory of one app.
 
 ## Return
 
-| App | Path | Used by | Framework | React | Tailwind | `components.json`: `ui` alias | Content-Security-Policy set in |
-|---|---|---|---|---|---|---|---|
+| App | Path | Used by | Framework | React | Tailwind | `components.json`: `ui` alias | Theme tokens declared in | Primitives imported from | Content-Security-Policy set in |
+|---|---|---|---|---|---|---|---|---|---|
 
 | Package | Resolved version | Files in the app that import it |
 |---|---|---|
