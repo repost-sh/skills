@@ -101,7 +101,7 @@ Show what you propose in a message before each question, as a table or a tree. T
 | 1 | Recipients | Which parties receive webhooks, and the id column of each |
 | 2 | Events | Changes to the map: rows to add, drop or move. An existing Repost catalog: extend it or replace it. Recommend the full proposed list |
 | 3 | Payloads | Run round 3 first. Per entity: the fields you propose with what each is, and the sensitive ones you leave out. Then each `unknown` cell: the user fills it, or it stays out of the descriptions |
-| 4 | UI build | Send message 1 of `ui.md`. Ask how the pages are built: blocks, the frame, a mix per area, or the app's own UI |
+| 4 | UI build | Send message 1 of `ui.md`. Recommend the link to the hosted portal. Ask how the pages are built: the link, blocks, the app's own UI, or a mix per area |
 | 5 | UI pages | Send message 2 of `ui.md`. Ask whether each app's areas and pages are right |
 | 6 | UI place | Send message 3 of `ui.md`. Ask whether the places are right |
 | 7 | Roles | Per app: who manages webhooks and who only views them, for their own party and for any party they act for. Say what a view-only user sees in the chosen build |

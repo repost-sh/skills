@@ -81,7 +81,7 @@ One row per audience that opens the portal.
 
 ## UI
 
-| App | Area | Route | Navigation entry | Block or frame `surface` | Audience | Shown to |
+| App | Area | Route | Navigation entry | Block, own UI or link | Audience | Shown to |
 |---|---|---|---|---|---|---|
 
 Dependency upgrades: <package, from, to; or none>

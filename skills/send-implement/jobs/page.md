@@ -7,7 +7,7 @@ Builds the webhook pages of one app: one page per row of that app in the spec's 
 1. Make the spec's dependency upgrades first, where the workspace declares its versions. Run the workspace's package-wide checks before going on.
 2. Read the pattern settings page.
 3. Build each page at its route, with its navigation entry, like the pattern: its router, layout, data fetching, access control, loading and error components.
-4. Render exactly the block or frame the row names. It cannot be built in this app: stop and report it.
+4. Render exactly the block, own UI or link the row names. It cannot be built in this app: stop and report it.
 5. Give every page a function that fetches a fresh token from the portal access route of the row's audience.
 6. Run the task's check.
 
@@ -15,35 +15,28 @@ The pages look like the rest of the app. They use the app's own primitives and t
 
 Use servers and databases as they are. Never start, stop or restart a server. Never create, migrate, seed or reset a database. When the task needs one changed, stop and report it.
 
-## Frame
+## Link
 
-Install `@repost/portal-react`.
+A button on the row's page, made of the app's own button: on each click, it calls the portal access route of the row's audience and opens the `url` it returns.
+
+- Call the route on every click. A link opens once: another browser gets "Session expired".
+- Never keep the `url` in the page or the app's state.
+
+## Own UI
+
+React: install `@repost/portal-react`.
 
 ```tsx
-import { RepostPortal } from "@repost/portal-react";
+import { RepostPortalProvider } from "@repost/portal-react";
 
-<div style={{ height: "100vh" }}>
-  <RepostPortal url={portalUrl} getPortalToken={getPortalToken} surface="endpoints" />
-</div>
+<RepostPortalProvider getToken={getToken}>
+  <EndpointsPage />
+</RepostPortalProvider>
 ```
 
-| Prop | Value |
-|---|---|
-| `url` | The `url` from one call to the portal access route |
-| `getPortalToken` | Returns the `token` from a new call |
-| `surface` | The row's: `"endpoints"`, `"event-catalog"`, `"logs"`, `"dead-letter-queue"`. Area "all": leave it out |
-
-- One page per area: pass `onNavigationIntent`, and navigate there to the route of `intent.surface` with the app's own router. The frame blocks a link that leaves its area and reports it there.
-- Height goes on a wrapper element. `<RepostPortal>` fills its parent; a height class on it loses to its own inline `height: 100%`.
-- An app with a Content-Security-Policy: allow `https://portal.repost.sh` in `frame-src`.
-- Not React: install `@repost/portal-js`.
-
-```ts
-import { createPortalEmbed } from "@repost/portal-js";
-
-const embed = createPortalEmbed({ url: portalUrl, getPortalToken, surface: "endpoints" });
-embed.mount(container);
-```
+- The hooks run inside `RepostPortalProvider`: `useEndpoints`, `useLogsFeed`, `useDlq` and the rest. Each mutation has its hook, such as `useRotateEndpointSecret`.
+- A read-only row: hide every write control while `usePortalContext().data?.readOnly` is `true`.
+- Not React: install `@repost/portal-js`, create one client with `createPortalClient({ getToken })`, and port the source of the area's block from `https://repost.sh/r/{style}/{name}.json` to the app's framework.
 
 ## Blocks
 

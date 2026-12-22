@@ -1,6 +1,6 @@
 # Descriptions
 
-Every description is public. The recipient's developers read it on the event docs site, in the portal's event catalog and in the generated clients.
+Every description is public. The recipient's developers read it on the event docs site, on the portal's Documentation page and in the generated clients.
 
 Write only what the spec's fact tables say. A cell that says `unknown` stays out of the text.
 
@@ -8,11 +8,20 @@ Write only what the spec's fact tables say. A cell that says `unknown` stays out
 
 | Written on | Shown | As |
 |---|---|---|
-| The `event` block, `@description` | The event's page on the docs site and in the portal; the client's send method | Markdown |
-| A catalog member, `///` | The same places, when the event has no `@description` | Markdown |
-| A field, `@description` | The field list on the event's page; the generated types | Plain text |
-| A `model`, `///` | The generated types | Plain text |
+| The `event` block, `@description` | The event's page on the docs site and in the portal; the client's send method | Markdown, with the blocks below |
+| A catalog member, `///` | The same places, when the event has no `@description` | Markdown, with the blocks below |
+| A field, `@description` | The field list on the event's page; the generated types | Inline Markdown: code, emphasis, links |
+| A `model`, `///` | The generated types | Inline Markdown: code, emphasis, links |
 | An `enum`, `///` | Only in the schema: a status's values are explained on the field that uses it | Plain text |
+
+An event's description is GitHub-flavoured Markdown with four blocks of its own. An event name in inline code, such as `` `order.returned` ``, links to that event's page.
+
+| Block | Written as |
+|---|---|
+| Alert | A quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` |
+| Diagram | A `mermaid` fence. In a backtick string, fence it with `~~~mermaid` |
+| Collapsible | `<details>`, its title in `<summary>` |
+| Steps | `<Steps>` around `<Step title="...">`, a blank line around the Markdown in each step. A numbered list stays a list |
 
 ## Forms
 
@@ -21,7 +30,7 @@ Write only what the spec's fact tables say. A cell that says `unknown` stays out
 | Catalog member | One sentence, past tense, ending with a period. Its subject is who or what acted | 8 to 15 |
 | `event` | Two short paragraphs, a third when another event follows. Last in the block | 55 to 95 |
 | `model` | A noun phrase ending with a period: what the payload is a snapshot of | 7 to 16 |
-| Field | A noun phrase with no period, no backticks and no Markdown | 7 to 14 |
+| Field | A noun phrase with no period. Fields and values in inline code | 7 to 14 |
 | `enum` | A noun phrase ending with a period: what its values describe | 6 to 12 |
 
 ## The event description
@@ -77,10 +86,10 @@ type Order {
 ```repost
 /// Order placed by a customer, as it stands after the change.
 model Order {
-  id          String      @description("Public identifier of the order, prefixed with ord_")
-  status      OrderStatus @description("Current state of the order: PROCESSING while the carrier has it, COMPLETED once it was delivered, CANCELLED when it was stopped before shipping")
+  id          String      @description("Public identifier of the order, prefixed with `ord_`")
+  status      OrderStatus @description("Current state of the order: `PROCESSING` while the carrier has it, `COMPLETED` once it was delivered, `CANCELLED` when it was stopped before shipping")
   totalMinor  Int         @description("Total charged for the order, in minor units of currency")
-  currency    String      @description("ISO 4217 code of the currency totalMinor is counted in")
+  currency    String      @description("ISO 4217 code of the currency `totalMinor` is counted in")
   customerId  String      @description("Public identifier of the customer who placed the order")
   createdAt   DateTime    @description("UTC RFC 3339 timestamp when the order was placed")
   completedAt DateTime?   @description("UTC RFC 3339 timestamp when the carrier confirmed the delivery; null until the order completes")

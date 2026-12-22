@@ -108,7 +108,8 @@ enum Currency {
 #### `type` — an event catalog
 
 The block name is the **wire prefix**; each member is a wire suffix. A `///` doc
-comment on a member becomes that event type's `description`.
+comment on a member becomes that event type's `description`, unless the bound
+`event` carries its own `@description` (§2.5).
 
 ```repost
 type Book {
@@ -188,7 +189,24 @@ list.
 - `@map("wire_key")` — the wire name of a field whose declared name differs
   (used when a source name is not `camelCase`).
 - `///` doc comments become `description` in the generated JSON Schema, on
-  blocks, fields and catalog members alike.
+  models, fields and catalog members; a `@description("...")` on a model or
+  field wins over its `///`.
+- Descriptions are Markdown. An event type's description (the `event`'s
+  `@description`, else its member's `///`) renders as GitHub-flavoured
+  Markdown with alerts (a quote opening `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
+  `[!WARNING]` or `[!CAUTION]`), `mermaid` fences drawn as diagrams,
+  `<details>` sections, `<Steps>` around `<Step title="...">` drawn as
+  Repost's docs draw steps, and an event name in inline code linking to that
+  event. In a backtick `@description`, fence a diagram with `~~~mermaid`. A
+  model or field description renders inline Markdown only: code, emphasis,
+  links.
+- Any other tag in a description shows as written, and so does one that is
+  never closed: write a placeholder as code (`` `<id>` ``). `<Steps>`, `<Step>`
+  and their closing tags go on lines of their own, with a blank line between
+  them and the text around them.
+- A description is drawn with at most 16,384 characters, 2,000 table cells, 64
+  levels of quotes, lists and indentation on one line, and 1,500 formatting
+  marks. One over a limit still deploys, and shows as plain text.
 - `//` is an ordinary comment and is not emitted.
 
 ### 2.6 Naming rules
@@ -215,7 +233,6 @@ per diagnostic plus an `{ errors, warnings }` summary.
 
 <!-- RULES:BEGIN — generated from `repost_schema::rules()`; the xtask drift
      guard fails if a registry id is missing here or an id here is unknown. -->
-
 | id | severity | rule | fix |
 |---|---|---|---|
 | `E001` | error | wrong number of function arguments | Check the function signature and pass exactly the arguments it declares. |
@@ -313,7 +330,14 @@ per diagnostic plus an `{ errors, warnings }` summary.
 | `W015` | warning | `config.repost` does not hold exactly the generators | Keep every `generator` block in `config.repost`, and nothing else there. |
 | `W016` | warning | schema file holds more than one declaration | Give each `type`, `model`, `enum` and `event` its own file. |
 | `W017` | warning | schema file is not named after its declaration | Name the file `<keyword>-<kebab-case name>.repost`: `type-bank-account.repost` holds `type BankAccount`. |
-
+| `W018` | warning | alert type is not known | Open the alert with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`; any other marker renders as a plain quote. |
+| `W019` | warning | `mermaid` diagram is empty | Write the diagram between the fences, or remove the empty block. |
+| `W020` | warning | `mermaid` fence is never closed | Close the diagram with a fence of the same character, at least as long as the opening one: `~~~` after `~~~mermaid`. |
+| `W021` | warning | step tag draws no step | Write `<Steps>` and `<Step>` on lines of their own, each `<Step>` directly inside `<Steps>`; anywhere else they show as written. |
+| `W022` | warning | `<Step>` has no title | Give the step its title: `<Step title="Create the payment">`. |
+| `W023` | warning | tag is not one a description may write | Write text in angle brackets as code, or with a backslash before it: `\<id>`. |
+| `W024` | warning | tag is never closed, or closes nothing | Close the tag in the block of Markdown that opens it. After text, a closing `</Step>` or `</details>` needs a blank line before it. |
+| `W025` | warning | description is too large to draw | Shorten the description, or move part of it to a page of your docs and link to it. |
 <!-- RULES:END -->
 
 When you hit a diagnostic:

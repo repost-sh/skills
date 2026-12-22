@@ -9,7 +9,7 @@ Each recipient manages its webhooks in four areas.
 | Area | The recipient can |
 |---|---|
 | Endpoints | Add, edit, pause, resume and delete endpoints; choose the event types each one receives; see its signing secret |
-| Event catalog | Read every event type with its fields and a sample payload; send a test event |
+| Documentation | Read every event type with its fields and a sample payload; send a test event |
 | Delivery logs | Follow deliveries live, search them, open one to see every attempt, replay it |
 | Dead-letter queue | See the deliveries that failed every retry, and replay them |
 
@@ -17,41 +17,41 @@ Each recipient manages its webhooks in four areas.
 
 | Way | What it is | Looks like | Works in |
 |---|---|---|---|
+| Link | A Webhooks entry in the app's navigation that opens the hosted portal: it calls the portal access route and opens the `url` it returns. The whole portal, with its own sidebar: a switcher over the recipient's destinations (its word for endpoints), each with Overview, Test events, Logs, Failed deliveries and Settings, then Documentation | Repost's portal, with the organization's branding: logo, product name, colors | Every app. Nothing to build or maintain beyond the button and the route |
 | Block | A finished view. `npx shadcn@latest add @repost/<name>` copies its source into the app from the shadcn registry `https://repost.sh/r/{style}/{name}.json` | The app: its own theme, and source the app owns | React with Tailwind v4 and shadcn (`components.json`) |
-| Frame | The hosted portal in an iframe: `<RepostPortal>` from the npm package `@repost/portal-react`, or `@repost/portal-js` outside React. With `surface`: one area, without the portal's header and tabs | Repost's portal, in the colors of the environment's theme | Every app |
-| Own UI | The app's own screens on the hooks of `@repost/portal-react`: `useEndpoints`, `useLogsFeed`, `useDlq` and the rest | Whatever the app builds | React. The app builds and maintains every table, form and empty state |
+| Own UI | The app's own screens on the hooks of `@repost/portal-react`: `useEndpoints`, `useLogsFeed`, `useDlq` and the rest. Outside React, on the client of the npm package `@repost/portal-js`, porting a block's source from the registry | Whatever the app builds | Every app. The app builds and maintains every table, form and empty state |
 
 A block is a registry item, not an npm package: `npm view @repost/endpoint-management` finds nothing, and that is expected.
 
-## Block or frame, per area
+## Block or link, per area
 
-| Area | Block | The block also needs | Only the frame has |
+| Area | Block | The block also needs | Only the hosted portal has |
 |---|---|---|---|
-| Endpoints | `@repost/endpoint-management` | nothing | Custom headers, signing-secret rotation, held deliveries, a page per endpoint |
-| Event catalog | `@repost/event-catalog` | nothing | Generated types in 27 languages, a test sent to a one-time URL |
+| Endpoints | `@repost/endpoint-management` | nothing | Custom headers, signing-secret rotation, a page per endpoint |
+| Documentation | `@repost/event-catalog` | nothing | Generated types in 27 languages, a test sent to a one-time URL |
 | Delivery logs | `@repost/webhook-dashboard` | `@tanstack/react-table` 9, `recharts` 3, `react-day-picker` 9 | Bulk replay |
 | Dead-letter queue | `@repost/webhook-dlq` | `@tanstack/react-table` 9 | Recovery of a whole endpoint at once |
 
 - Every block installs `@repost/portal-react`, `radix-ui`, `lucide-react` and `class-variance-authority`, and the registry's primitives (`button`, `badge`, `input` and others) into the directory of the app's `ui` alias.
-- Frame `surface` values: `endpoints`, `event-catalog`, `logs`, `dead-letter-queue`. Without `surface`, one page shows the whole portal with its own header and tabs: area "all".
 
 ## View-only users
 
 | Way | A user with read-only access |
 |---|---|
-| Frame | Sees no write control |
+| Link | Sees no write control |
 | Block | Sees the write controls. Repost refuses the write |
-| Own UI | Sees what the app renders |
+| Own UI | Sees what the app renders. `usePortalContext` tells it the session is read-only |
 
 ## Recommend
 
 | Situation | Recommend |
 |---|---|
-| The app takes blocks | Blocks for all four areas |
-| A block needs a package version the app pins lower | Name the package, both versions and how many of the app's files import it. Offer the upgrade, or the frame `surface` for that area |
-| The app is not React with Tailwind v4 and shadcn | The frame, one `surface` per page |
-| View-only users must see no write control | The frame for the areas they open |
-| The recipient needs something only the frame has | The frame for that area |
+| Default | The link: one Webhooks entry that opens the hosted portal, for all four areas. It is the whole portal, always current, in the organization's branding |
+| The user wants the pages inside the app, and the app takes blocks | Blocks for the areas they want inside; the link for the rest |
+| A block needs a package version the app pins lower | Name the package, both versions and how many of the app's files import it. Offer the upgrade, own UI for that area, or the link |
+| The user wants the pages inside the app, and the app is not React with Tailwind v4 and shadcn | Own UI, one page per area, or the link |
+| View-only users must see no write control | The link, or own UI that hides it for them |
+| A block or own UI lacks something only the hosted portal has | The link beside that area's page |
 
 ## Pages and places
 
@@ -61,7 +61,7 @@ The user decides both, in questions 5 and 6. Propose them from the app's own nav
 
 Send each message before its question. Fill every `<...>` from the frontend jobs.
 
-Message 1, before question 4. Then the "Block or frame, per area" table as it stands above.
+Message 1, before question 4: recommend the link. Then the "Block or link, per area" table as it stands above, for a user who wants pages inside the app.
 
 ```text
 Webhook pages: how to build them
@@ -75,7 +75,15 @@ Message 2, before question 5.
 |---|---|---|---|---|
 | `<app>` | <who signs in> | <their own party, or the parties they act for> | <the four, or fewer> | <count> |
 
-Message 3, before question 6. One tree per app: the neighbours that exist, and `+` on every new entry with its route.
+Message 3, before question 6. One tree per app: the neighbours that exist, and `+` on every new entry with its route. With the link, one entry opens the portal; with blocks or own UI, one entry per page.
+
+```text
+<app>
+  Settings
+    Developers
+      API keys             /settings/developers/api-keys
+      + Webhooks           opens the hosted portal
+```
 
 ```text
 <app>
@@ -84,7 +92,7 @@ Message 3, before question 6. One tree per app: the neighbours that exist, and `
       API keys             /settings/developers/api-keys
       + Webhooks
         + Endpoints          /settings/developers/webhooks/endpoints
-        + Event catalog      /settings/developers/webhooks/event-catalog
-        + Delivery logs      /settings/developers/webhooks/logs
-        + Dead-letter queue  /settings/developers/webhooks/dead-letter-queue
+        + Logs               /settings/developers/webhooks/logs
+        + Dead letter queue  /settings/developers/webhooks/dead-letter-queue
+        + Documentation      /settings/developers/webhooks/documentation
 ```
