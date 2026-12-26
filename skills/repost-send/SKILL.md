@@ -418,8 +418,8 @@ When you hit a diagnostic:
   committed migration. Nothing changed: it's a no-op. Something did: it writes
   `repost/migrations/<timestamp>_<name>/` and regenerates the clients, bumping
   the version of each event type whose payload changed. A change to a
-  description or to an `@example` alone bumps no version, and the plan marks it
-  `(metadata only)`.
+  description, to an `@example` or to the order of a model's fields alone bumps
+  no version, and the plan marks it `(metadata only)`.
   `--name` is **required** when you call it as a tool (the interactive prompt
   does not exist in-process). `--accept-removals` is how a removal proceeds
   without a prompt — see the next point for when you may pass it.
