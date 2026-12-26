@@ -188,6 +188,8 @@ list.
 - `@type(Catalog.member)` — the required event discriminator (see above).
 - `@map("wire_key")` — the wire name of a field whose declared name differs
   (used when a source name is not `camelCase`).
+- `@example(...)` — an example value for a field, or for an event's fields
+  (see 2.7).
 - `///` doc comments become `description` in the generated JSON Schema, on
   models, fields and catalog members; a `@description("...")` on a model or
   field wins over its `///`.
@@ -222,6 +224,58 @@ list.
   specific target language — read the diagnostic, rename the field, and add
   `@map` to keep the wire name.
 
+### 2.7 Examples
+
+Put `@example(value)` on a model's field to give that field an example value.
+
+The value is a literal of the field's type. The table below gives the form to
+write for each type.
+
+| field type | example |
+|---|---|
+| `String`, `Int`, `Float`, `Boolean` | `@example("1234.00")`, `@example(3)`, `@example(9.99)`, `@example(true)` |
+| `DateTime` | an RFC 3339 string: `@example("2026-12-17T09:51:01.072Z")` |
+| `Json` | JSON written in a string: `@example("{\"source\":\"api\"}")` |
+| an enum | a member's name, bare: `@example(RETURNED)` |
+| a list | `@example(["priority", "eu"])`, or `@example([])` |
+| a model | the fields to set: `@example({ name: "Jane Doe" })` |
+| a list of models | its one item, as the fields to set: `@example([{ sku: "TEE-1" }])` |
+| an optional field | the above, or `@example(null)` |
+
+On an `event`, an `@example({ field: value })` at the block level gives the
+fields whose example differs for this event, as an object of the fields of its
+`data` model. For each field, the event's example wins over the model field's
+own.
+
+An object names only the fields it lists: a nested model's object and the one
+object of a list of models keep every field they do not name. A list of plain
+values, `null` and `[]` are whole values: they replace what the field had. Keys
+are the declared field names, never their `@map` wire names. An enum value is
+the member's declared name, without quotes. A key may be written in quotes, as
+pasted JSON has it: `fmt` writes it without.
+
+```repost
+model Payment {
+  amount String        @example("1234.00")
+  status PaymentStatus @example(APPROVED)
+}
+
+event PaymentReturned {
+  type      @type(Payment.returned)
+  data      Payment
+  timestamp DateTime
+
+  @example({ status: RETURNED })
+}
+```
+
+Examples are public. The public event docs and the customer portal show them,
+and test events send them.
+
+Take each value from the application's own fixtures, seeds or API docs, in the
+format the application really produces. Never use a real customer's data, a real
+name or email, a secret or a token.
+
 ---
 
 ## 3. Compiler rules
@@ -242,7 +296,7 @@ per diagnostic plus an `{ errors, warnings }` summary.
 | `E005` | error | attribute argument is missing | Add the missing argument inside the attribute's parentheses. |
 | `E006` | error | attribute is applied more than once | Delete the repeated attribute; it may appear only once. |
 | `E007` | error | attribute could not be parsed | Check the attribute's argument names, order and value types. |
-| `E008` | error | attribute is not known | Remove the attribute, or check its spelling. `@type`, `@map` and `@description` are the ones the language defines. |
+| `E008` | error | attribute is not known | Remove the attribute, or check its spelling. `@type`, `@map`, `@default`, `@example`, `@description` and `@deprecated` are the ones the language defines. |
 | `E009` | error | composite type field is invalid | — |
 | `E010` | error | composite type is invalid | — |
 | `E011` | error | configuration property has no value | Assign a value: `property = "value"`. |
@@ -313,6 +367,14 @@ per diagnostic plus an `{ errors, warnings }` summary.
 | `E076` | error | the schema is invalid | — |
 | `E077` | error | value has the wrong kind | Supply a value of the expected kind. |
 | `E078` | error | value has the wrong type | Supply a value of the expected type. |
+| `E079` | error | example does not match the field type | — |
+| `E080` | error | `null` example on a field that is not optional | Give a value: only an optional field takes `null`. |
+| `E081` | error | example is not a member of the enum | Name one of the enum's members, without quotes. |
+| `E082` | error | example names a field the model does not declare | Name the model's fields as they are declared; a `@map` wire name is not a field name. |
+| `E083` | error | example gives a field twice | Keep one value for the field. |
+| `E084` | error | example lists more than one object for a list of models | Keep one object: the schema describes one item of the list, and a sample shows one. |
+| `E085` | error | attribute does not belong where it is written | Write it where the message says it goes, or remove it. |
+| `E086` | error | `__proto__` as a key of the payload | Use another name: a JavaScript reader takes `__proto__` for an object's prototype, not for a key. |
 | `W001` | warning | catalog member has no binding event | Declare an `event` bound to this member, or delete the member. |
 | `W002` | warning | `@description` on an envelope field is not emitted | Describe the payload model's own fields instead. |
 | `W003` | warning | `env()` ignores named arguments | Write `env("VAR_NAME")`. |
@@ -352,9 +414,12 @@ When you hit a diagnostic:
 
 ## 4. Migrations, deploy and push
 
-- **`migrate dev --name <name>`** diffs the working schema against the last
-  committed migration. No change → no-op. A change → writes
-  `repost/migrations/<timestamp>_<name>/`, bumps versions, and regenerates.
+- **`migrate dev --name <name>`** diffs your working schema against the last
+  committed migration. Nothing changed: it's a no-op. Something did: it writes
+  `repost/migrations/<timestamp>_<name>/` and regenerates the clients, bumping
+  the version of each event type whose payload changed. A change to a
+  description or to an `@example` alone bumps no version, and the plan marks it
+  `(metadata only)`.
   `--name` is **required** when you call it as a tool (the interactive prompt
   does not exist in-process). `--accept-removals` is how a removal proceeds
   without a prompt — see the next point for when you may pass it.
